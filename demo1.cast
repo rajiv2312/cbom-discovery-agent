@@ -1,0 +1,11 @@
+{"version":3,"term":{"cols":80,"rows":24},"timestamp":1796181545,"command":"bash demo1_run.sh","env":{"SHELL":"/bin/bash"}}
+[0.058, "o", "\u001b[H\u001b[2J\u001b[3J"]
+[0.000, "o", "$ # spin up a lab TLS endpoint: hybrid post-quantum key exchange, classical RSA cert\r\n"]
+[2.413, "o", "\r\n"]
+[0.607, "o", "$ ./orchestrator.py 127.0.0.1\r\n"]
+[1.280, "o", "[discover] 127.0.0.1 -> ok\r\n"]
+[1.594, "o", "[fingerprint_tls] 127.0.0.1:8443 -> ok\r\n"]
+[0.012, "o", "\r\n"]
+[0.000, "o", "PRIORITY VIA   ENDPOINT               NAME                 KEY EXCHANGE                   AUTHENTICATION         CLIENTS  REASON\r\nMEDIUM  tls   127.0.0.1:8443         127.0.0.1            X25519MLKEM768                 RSA-2048                     1  key exchange is post-quantum, authentication is classical\r\n\r\n1 endpoints, 1 certificates, 0 handshakes without an answer (not inventoried)\r\n"]
+[0.001, "o", "\r\nCBOM written to out/cbom.json\r\n"]
+[2.530, "x", "0"]

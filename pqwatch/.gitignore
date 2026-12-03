@@ -1,0 +1,5 @@
+*.pcap
+*.pcapng
+*.csv
+__pycache__/
+*cbom*.json

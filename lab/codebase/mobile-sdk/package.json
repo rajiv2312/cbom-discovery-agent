@@ -1,0 +1,8 @@
+{
+  "name": "mobile-sdk",
+  "version": "1.4.0",
+  "dependencies": {
+    "node-forge": "0.6.0",
+    "axios": "^1.6.0"
+  }
+}

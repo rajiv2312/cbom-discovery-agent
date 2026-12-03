@@ -1,0 +1,8 @@
+{
+  "name": "Corp Crypto Standard v2 (fictional, for this lab)",
+  "min_rsa_bits": 3072,
+  "allowed_ecdsa_curves": ["P-256", "P-384", "P-521", "prime256v1", "secp384r1"],
+  "banned_signature_algorithms": ["md5", "sha1", "SHA1", "MD5"],
+  "banned_tls_versions": ["1.0", "1.1", "SSLv3"],
+  "require_default_passwords_rotated": true
+}

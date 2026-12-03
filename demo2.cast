@@ -1,0 +1,6 @@
+{"version":3,"term":{"cols":80,"rows":24},"timestamp":1796181561,"command":"bash demo2_tests.sh","env":{"SHELL":"/bin/bash"}}
+[0.014, "o", "\u001b[H\u001b[2J\u001b[3J"]
+[0.000, "o", "$ # verify against 4 servers with KNOWN crypto configs (not a cherry-picked demo)\r\n"]
+[1.604, "o", "$ ./test_agent_lab.py\r\n"]
+[16.838, "o", "\r\ncrypto-discovery-agent lab results\r\n  pass  ssh port fans out to fingerprint_ssh\r\n  pass  https ports fan out to fingerprint_tls\r\n  pass  unrelated port (smtp) does not fan out\r\n  pass  failed discovery does not fan out\r\n  pass  hybrid-ec worker found the PQ group\r\n  pass  hybrid-ec worker captured a certificate\r\n  pass  legacy-rsa worker saw TLS 1.2 ciphers\r\n  pass  ssh-pq worker read the PQ kex algorithm\r\n  pass  ssh-old worker read only classical kex\r\n  pass  discover() runs and returns a ports list\r\n  pass  aggregated CBOM: hybrid-ec is MEDIUM\r\n  pass  aggregated CBOM: legacy-rsa is HIGH\r\n  pass  aggregated CBOM: ssh-pq is MEDIUM\r\n  pass  aggregated CBOM: ssh-old is HIGH\r\n  pass  CBOM is valid JSON (round-trips)\r\n15/15 passed\r\n"]
+[2.517, "x", "0"]
