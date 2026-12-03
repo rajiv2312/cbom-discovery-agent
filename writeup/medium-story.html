@@ -108,9 +108,9 @@
 <body>
 <div class="wrap">
 
-  <div class="kicker">Post-Quantum Cryptography &middot; Open Source</div>
-  <h1>Attackers already automate recon with autonomous agents.<br><span>What if defenders pointed the same pattern at their own crypto debt?</span></h1>
-  <p class="sub">An open-source planner/worker agent — the same architectural shape security researchers flagged in offensive AI tooling this year — rebuilt clean-room, scoped to discovery only, and pointed at a question every organization chasing a post-quantum migration actually needs answered: where, exactly, is classical cryptography still in use.</p>
+  <div class="kicker">Post-Quantum Cryptography &middot; Open Source &middot; Published early</div>
+  <h1>Eight AI companies just told the industry to stop waiting on post-quantum migration.<br><span>Manual CBOM spreadsheets were never going to keep up with that.</span></h1>
+  <p class="sub">An open-source planner/worker agent — the same architectural shape security researchers flagged in offensive AI tooling this year — rebuilt clean-room, scoped to discovery only, and released now, earlier than planned, because the question every engineering leader is about to be asked deserves a better starting point than a blank spreadsheet.</p>
 
   <div class="byline">
     <div class="avatar">PE</div>
@@ -118,10 +118,18 @@
   </div>
 
   <section>
+    <h2><span class="n">00</span>Why now</h2>
+    <p class="lead">On December 2, 2026, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle jointly endorsed NIST's post-quantum cryptography standards and backed US government guidance urging organizations to migrate "as soon as possible." The statement was triggered by Anthropic's own unreleased models surfacing a theoretical — not practical — quantum algorithm targeting the lattice math behind ML-KEM and ML-DSA, the exact standards this project's own classification logic treats as quantum-safe.</p>
+    <p>Nothing is broken. Reviewers found the attack costs vastly more computation than any quantum computer anyone can build, and a joint NSA/CISA/ONCD assessment explicitly said these advances "do not present an immediate and widespread threat." NIST's picks remain the right ones. But the NSA separately told national-security-system operators to speed up their migration anyway — and eight of the companies building the most capable AI systems on earth just told everyone else, in public, to stop waiting.</p>
+    <div class="callout">I had planned to keep developing this prototype quietly for a while longer. That changed this week. Every engineering leader who reads that headline is about to get some version of the same question from their own leadership &mdash; <b>"where do we actually stand on post-quantum?"</b> &mdash; and most are going to reach for the same manual, email-every-system-owner spreadsheet process this piece argues against, because that's what's on hand. Manual CBOM creation was never a credible long-term strategy. In a week when the same labs issuing this warning are also demonstrating how fast autonomous AI can work a hard research problem, it isn't a credible short-term one either. So this is going out now, in its honest <b>"rough first cut"</b> state: it won't solve anyone's PQC program by itself, but it can give a team that's about to be asked this question something real to run today instead of a blank spreadsheet.</div>
+  </section>
+
+  <section>
     <h2><span class="n">01</span>The observation</h2>
     <p class="lead">This year, security researchers and the FBI flagged an open-source framework called <b>ARTEX</b>: an autonomous, LLM-driven pentesting agent — a planner that decomposes a target into tasks, and worker agents that execute them, replanning as findings come in. It got real attention for the wrong reasons: real intrusions, a flash alert, a takedown that didn't stop its forks.</p>
     <p>I never ran it, and there was no verified official repository left to study directly anyway — what was circulating were unvetted forks of code pulled specifically because of real-world abuse. The part worth studying wasn't the exploitation payload. It was the <b>architecture</b>. A planner/worker loop that can autonomously decompose "assess this target" into a task graph is a general capability, agnostic to what the worker is told to look for.</p>
     <div class="callout">So I scoped a narrower build from the publicly documented architecture alone, with no exploitation capability of any kind: <b>can that same pattern — recon only — do something boring and useful?</b> Specifically: find every place an organization is still relying on cryptography that won't survive a quantum-capable adversary, and produce a standard inventory of it.</div>
+    <p>One constraint shaped everything that follows: this is personal research, built outside any employer's infrastructure, so there was no real enterprise network or production Vault instance to point this at. Rather than demo against one toy server, I built a deliberately realistic stand-in &mdash; the enterprise-shaped lab in section 04 below &mdash; a far better proxy than a single localhost endpoint, and the reason this project can make claims about enterprise-scale behavior at all.</p>
   </section>
 
   <section>
