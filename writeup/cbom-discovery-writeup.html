@@ -98,6 +98,32 @@
   footer{border-top:1px solid var(--line);padding-top:24px;font-size:12.5px;color:var(--ink-dim2);
     line-height:1.7;}
   .tag-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;}
+  .lab{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px 20px 18px;margin:22px 0;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  .lab-grid{display:grid;grid-template-columns:1fr 150px;gap:14px;align-items:stretch;}
+  .lab-lanes{display:flex;flex-direction:column;gap:10px;}
+  .lane{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 14px;}
+  .lane h4{margin:0 0 8px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-dim);font-weight:700;display:flex;justify-content:space-between;gap:8px;}
+  .lane h4 span{font-weight:500;text-transform:none;letter-spacing:0;color:var(--ink-dim2);}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{font-size:11px;font-family:var(--mono);background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 9px;color:var(--ink-dim);}
+  .chip.ok{border-color:#a9dfbf;background:var(--ok-soft);color:var(--ok);}
+  .chip.warn{border-color:#f5cba7;background:var(--warn-soft);color:var(--warn);}
+  .chip.high{border-color:#f1b0a8;background:var(--high-soft);color:var(--high);}
+  .lab-out{display:flex;flex-direction:column;gap:8px;justify-content:center;text-align:center;}
+  .lab-out .box{background:var(--panel);border:1px solid var(--accent2);border-radius:10px;padding:12px 8px;box-shadow:0 0 0 1px rgba(36,97,163,.1) inset;}
+  .lab-out .box.cbom{border-color:var(--accent);box-shadow:0 0 0 1px rgba(13,125,108,.12) inset;}
+  .lab-out .t{font-size:12.5px;font-weight:700;color:#141414;margin-bottom:3px;}
+  .lab-out .d{font-size:11px;color:var(--ink-dim2);line-height:1.4;}
+  .lab-out .ar{color:var(--ink-dim2);font-size:18px;line-height:1;}
+  @media (max-width:640px){.lab-grid{grid-template-columns:1fr;}}
+  section h3.s{font-size:17px;margin:30px 0 8px;color:#141414;letter-spacing:-0.01em;}
+  .pipe{min-width:720px;}
+  .pipe .arch-box{max-width:135px;padding:12px 8px;}
+  .pipe .arrow{flex:0 0 22px;font-size:16px;}
+  table.map{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0 6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+  table.map th{background:var(--panel2);text-align:left;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-dim);padding:9px 12px;}
+  table.map td{padding:8px 12px;border-top:1px solid var(--line);color:#333029;vertical-align:top;line-height:1.5;}
+  table.map td:first-child,table.map td:nth-child(2){font-family:var(--mono);font-size:11.5px;color:var(--accent);white-space:nowrap;}
   .gif-frame{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px;margin:16px 0 22px;}
   .tag{font-size:12px;color:var(--accent2);background:var(--accent2-soft);border:1px solid rgba(36,97,163,.2);
     padding:4px 11px;border-radius:999px;}
@@ -134,7 +160,7 @@
 
   <section>
     <h2><span class="n">02</span>The architecture</h2>
-    <p>Same planner/worker shape. Completely different worker set, and it grew a lot past the first prototype:</p>
+    <p>Same planner/worker shape. Completely different worker set, and it grew a lot past the first prototype. At the highest level it is still one planner, a set of discovery workers, and one standard output:</p>
     <div class="architecture">
       <div class="arch-row">
         <div class="arch-box planner">
@@ -163,6 +189,53 @@
         <span><span class="dot" style="background:var(--ink-dim2)"></span>exploitation (never built)</span>
       </div>
     </div>
+    <h3 class="s">How a run flows</h3>
+    <p>A run starts with a list of targets and ends with a CBOM. Everything in between is six stages, each a separate module so any one can be replaced without touching the others:</p>
+    <div class="architecture">
+      <div class="arch-row pipe">
+        <div class="arch-box"><div class="t">Targets</div><div class="d">hosts, paths, vault URLs, capture files</div></div>
+        <div class="arrow">&rarr;</div>
+        <div class="arch-box planner"><div class="t">Planner</div><div class="d">dispatch by prefix, replan on results</div></div>
+        <div class="arrow">&rarr;</div>
+        <div class="arch-box"><div class="t">Workers</div><div class="d">11 task types, each returns findings</div></div>
+        <div class="arrow">&rarr;</div>
+        <div class="arch-box"><div class="t">Aggregator</div><div class="d">findings to CycloneDX 1.6</div></div>
+        <div class="arrow">&rarr;</div>
+        <div class="arch-box"><div class="t">Governance</div><div class="d">owner, policy, drift, remediation</div></div>
+        <div class="arrow">&rarr;</div>
+        <div class="arch-box"><div class="t">Outputs</div><div class="d">CBOM, HTML report, remediation queue</div></div>
+      </div>
+    </div>
+    <h3 class="s">The planner: dispatch, then replan</h3>
+    <p>Each target names its own kind by prefix. A bare host is a network target, so the planner first schedules a <code>discover</code> task (an nmap scan of the top 100 ports), then <b>replans</b> from what comes back: an open SSH port fans out into a <code>fingerprint_ssh</code> task, anything that looks like TLS fans out into <code>fingerprint_tls</code>. That is the only real "intelligence" in the loop, and it is the part inherited from the planner/worker pattern. Every other target already says exactly what to scan, so it goes straight to a leaf task with no discovery step ahead of it. The orchestrator runs this plan, dispatch, replan loop locally.</p>
+    <h3 class="s">The workers: eleven task types, one contract</h3>
+    <table class="map">
+      <tr><th>Target</th><th>Worker</th><th>What it does</th></tr>
+      <tr><td>host</td><td>discover</td><td>nmap port scan, then fans out into TLS and SSH fingerprinting</td></tr>
+      <tr><td>tls:</td><td>fingerprint_tls</td><td>supported cipher list, then a live handshake to read the certificate and the key-exchange group actually negotiated</td></tr>
+      <tr><td>ssh:</td><td>fingerprint_ssh</td><td>key-exchange, host-key and cipher algorithms the server offers</td></tr>
+      <tr><td>starttls:</td><td>fingerprint_starttls</td><td>the same, for SMTP, IMAP, POP3, FTP, LDAP and XMPP; a service offering no STARTTLS is its own finding</td></tr>
+      <tr><td>pcap:</td><td>scan_pcap</td><td>passive discovery from a capture file, no probe sent</td></tr>
+      <tr><td>fs:</td><td>scan_filesystem_certs</td><td>certificates (including chains), private keys, SSH host keys, Java keystores</td></tr>
+      <tr><td>sshfs:</td><td>scan_remote_filesystem</td><td>the same walk, over a real SSH connection</td></tr>
+      <tr><td>code:</td><td>scan_code_crypto</td><td>call sites in source (AST for Python, regex elsewhere), embedded keys, JWT misuse</td></tr>
+      <tr><td>manifests:</td><td>scan_dependency_manifests</td><td>crypto libraries pinned below a version with a cited CVE or no PQC support</td></tr>
+      <tr><td>libs:</td><td>scan_installed_crypto_libs</td><td>what is actually installed and linked, not just declared</td></tr>
+      <tr><td>vault:</td><td>scan_vault</td><td>discovers mounts, then reads Transit keys, the PKI root CA, and KV secrets</td></tr>
+    </table>
+    <p>The workers do their reading with ordinary, well-understood tools (nmap, openssl, ssh-keyscan, file reads, the Vault HTTP API) rather than anything bespoke. What makes them interchangeable is the contract: every worker takes a <code>Task</code> and returns <code>Finding</code> rows in one common shape. The planner, aggregator and every later stage never need to know which surface a finding came from.</p>
+    <h3 class="s">The aggregator: one standard output</h3>
+    <p>Findings from every surface are emitted as a single <b>CycloneDX 1.6</b> document, using the spec's own cryptographic-asset types (algorithm, certificate, related crypto material, protocol) rather than a homegrown schema, so the result drops into any CycloneDX-aware tool without translation. Network findings reuse the inventory logic from <code>pqwatch</code>, an earlier standalone TLS and SSH CBOM tool this project builds on instead of reimplementing; every other surface is emitted directly. All of them are classified with the same SAFE, WEAK or UNKNOWN vocabulary, and the detail the spec has no field for (the priority verdict and the reason for it) travels in CycloneDX's own <code>properties</code> extension points. Aggregation also produces a flat row list that every later stage reads.</p>
+    <h3 class="s">The governance layer: from "what is where" to "what do we do"</h3>
+    <p>Discovery only answers where the cryptography is. Four small modules, each a stand-in for a real enterprise system and written to be swapped, answer the rest:</p>
+    <ul style="font-size:15.5px;line-height:1.75;color:#333029;padding-left:20px;">
+      <li><b>Ownership.</b> Joins each finding to a system and an owning team through an asset registry, a stand-in for a CMDB lookup. Network findings are matched on the certificate's subject name rather than a dialed address, because the address changes and the name doesn't.</li>
+      <li><b>Policy.</b> Checks findings against an organization crypto policy, a separate question from PQC classification: RSA-2048 is only WEAK in post-quantum terms but can fail a 3072-bit internal minimum today. A distinct advisory carries the NIST IR 8547 clock, so even a fully compliant classical certificate is flagged as being on a known deadline.</li>
+      <li><b>Drift.</b> Diffs two runs and reports what is newly HIGH, what has been resolved, and what is still outstanding, the question a single snapshot cannot answer.</li>
+      <li><b>Remediation.</b> Groups actionable findings by owner into a checklist, standing in for a ticketing integration.</li>
+    </ul>
+    <h3 class="s">What comes out</h3>
+    <p>One run produces the CycloneDX CBOM, a self-contained HTML report, and a remediation queue. A second run adds a drift report against the first. Two adapter seams, one for registering as a worker inside a larger planner/worker platform and one for consuming that platform's existing discovery output, are written but deliberately left unfilled, because which shape applies depends on a concrete platform this project doesn't have.</p>
     <p>There is no code path in this project that can touch a system beyond asking it a question over a network protocol, reading a file, or querying a secrets API and reporting what's there. That's not a safety disclaimer bolted on afterward, it's the entire reason the worker set looks the way it does, 11 discovery surfaces in and still true.</p>
   </section>
 
@@ -199,8 +272,59 @@ Signature Algorithm: sha256WithRSAEncryption</pre>
   </section>
 
   <section>
-    <h2><span class="n">04</span>Proving it, not just demoing it</h2>
-    <p>A demo that only works on the one example you rehearsed proves nothing. So the test suites spin up real servers, real containers and real captures with a <i>known</i> cryptographic configuration (hybrid post-quantum TLS, classical TLS 1.2, a weak intermediate CA under a fine leaf and root, outdated library pins, a JWT accepting <code>alg: none</code>) and check the output against ground truth. Nothing mocked.</p>
+    <h2><span class="n">04</span>Proving it, in an environment I had to build</h2>
+    <p>This is personal research. I don't have an enterprise environment to point this at: no production network, no real secrets vault, no estate of legacy systems carrying years of accumulated crypto debt, and no fleet of hosts. Even if I did, running discovery tooling against an employer's infrastructure is not something I'd do from a side project.</p>
+    <div class="callout">So I built an environment that resembles an enterprise <b>in its essence, not its complexity</b>. The essence is the variety and the mess: some systems already post-quantum, some halfway through a migration, some classical, some quietly weak, with cryptography living in four different places (the network, the filesystem, application code, and a secrets vault) and the same anti-patterns turning up independently in more than one of them. The complexity (scale, thousands of hosts, live traffic, ownership politics) I did not try to fake.</div>
+    <p>Everything runs on one machine: local servers on loopback, disposable containers, a real but disposable HashiCorp Vault, and a single SSH host. What it has is the range of situations a real estate contains, so every discovery surface meets something it should catch, and something it should correctly leave alone. Here is what's in it:</p>
+    <ul style="font-size:15.5px;line-height:1.75;color:#333029;padding-left:20px;">
+      <li><b>Network, seven tiers.</b> A DMZ edge gateway mid-migration (hybrid post-quantum key exchange, still an RSA-2048 certificate), a checkout service that has finished the job (an ML-DSA-65 certificate), an internal load balancer on classical ECDSA, an orders database nobody has touched, a legacy mainframe bridge on a 1024-bit RSA certificate, a message broker doing static RSA key transport, and two SSH bastions, one with a post-quantum key exchange and one without.</li>
+      <li><b>Filesystem, five locations.</b> Web-tier and host keys, service-mesh mTLS certificates, a Kubernetes cluster's own PKI, a 1024-bit SHA-1 VPN certificate forgotten in a backup tarball, and Java keystores, two still opening with the well-known default password and one properly locked.</li>
+      <li><b>Application code, five repositories in five languages.</b> Python, Java, Go, JavaScript and C, each carrying a different legacy habit (MD5, 3DES, direct <code>DES_ecb_encrypt</code> calls), plus one private key pasted into source as a "local dev fallback."</li>
+      <li><b>HashiCorp Vault, three mount types.</b> A Transit mount whose four asymmetric keys are all classical, a PKI mount holding the organization's own internal root CA, and a KV mount with a private key sitting in plaintext.</li>
+    </ul>
+    <div class="lab">
+      <div class="lab-grid">
+        <div class="lab-lanes">
+          <div class="lane"><h4>Network <span>7 tiers, 8 endpoints</span></h4><div class="chips">
+            <span class="chip warn">DMZ edge: hybrid PQ kex, RSA-2048 cert</span>
+            <span class="chip ok">checkout: hybrid PQ kex, ML-DSA-65 cert</span>
+            <span class="chip warn">internal LB: classical ECDSA</span>
+            <span class="chip warn">orders DB</span>
+            <span class="chip high">mainframe bridge: RSA-1024</span>
+            <span class="chip high">message broker: static RSA key transport</span>
+            <span class="chip ok">SSH bastion, PQ kex</span>
+            <span class="chip warn">SSH bastion, classical</span></div></div>
+          <div class="lane"><h4>Filesystem <span>5 locations</span></h4><div class="chips">
+            <span class="chip">/etc/ssl, /etc/ssh</span>
+            <span class="chip">/opt/app/certs (mTLS)</span>
+            <span class="chip">/var/lib/k8s/pki</span>
+            <span class="chip high">/mnt/backup/legacy: RSA-1024, SHA-1</span>
+            <span class="chip high">/opt/java-app: keystores, default password</span></div></div>
+          <div class="lane"><h4>Application code <span>5 repos, 5 languages</span></h4><div class="chips">
+            <span class="chip">Python</span><span class="chip">Java</span>
+            <span class="chip warn">Go: MD5 + AES-GCM</span>
+            <span class="chip high">JavaScript: 3DES path</span>
+            <span class="chip high">C: DES_ecb_encrypt</span></div></div>
+          <div class="lane"><h4>HashiCorp Vault <span>3 mount types</span></h4><div class="chips">
+            <span class="chip warn">Transit: 5 keys, 4 asymmetric all classical</span>
+            <span class="chip warn">PKI: internal root CA, RSA-2048</span>
+            <span class="chip high">KV: private key as plaintext secret</span></div></div>
+        </div>
+        <div class="lab-out">
+          <div class="box"><div class="t">Planner + workers</div><div class="d">one orchestrator run</div></div>
+          <div class="ar">&darr;</div>
+          <div class="box cbom"><div class="t">One CBOM</div><div class="d">CycloneDX, 43 findings, root of trust included</div></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--ok)"></span>post-quantum</span>
+        <span><span class="dot" style="background:var(--warn)"></span>classical or in progress</span>
+        <span><span class="dot" style="background:var(--high)"></span>weak or exposed</span>
+      </div>
+    </div>
+    <p>One orchestrator run across all of it produced 43 findings and one CBOM, with the organization's own root of trust sitting in the same report as everything that depends on it.</p>
+    <p><b>What this does and doesn't show.</b> It shows the approach finds the right things across very different kinds of cryptographic sprawl. It does not show the approach holds up at the scale of a real enterprise, and I'd rather say that plainly than let the lab imply it.</p>
+    <p>To know it works rather than just look like it works, the test suites spin up real servers, real containers and real captures with a <i>known</i> cryptographic configuration (hybrid post-quantum TLS, classical TLS 1.2, a weak intermediate CA under a fine leaf and root, outdated library pins, a JWT accepting <code>alg: none</code>) and check the output against ground truth. Nothing mocked.</p>
     <div class="stat-row">
       <div class="stat"><div class="v">98/98</div><div class="l">checks passing, across three real test suites</div></div>
       <div class="stat"><div class="v">11</div><div class="l">discovery surfaces: network, filesystem, code, supply chain, vault</div></div>
