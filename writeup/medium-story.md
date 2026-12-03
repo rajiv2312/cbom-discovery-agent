@@ -91,13 +91,34 @@ That is a genuinely serious failure mode for a tool whose purpose is accurately 
 
 ## Where it actually stands
 
-Fifteen checks passing against four known configurations is a start, not a finished result. What is real today:
+Fifteen checks passing against four known configurations was a start, not a finished result — and a first external review made that gap explicit. I took the prototype through a structured gap analysis against what a mature enterprise CBOM program actually requires, got back a precise, uncomfortable list, and then closed nearly all of it as real, working code rather than leaving it as a roadmap slide:
 
-- Live network fingerprinting for TLS and SSH, filesystem cert/key/keystore inventory (including Java `.jks`/`.p12`, tried against common default passwords), static code crypto scanning with embedded-key detection and cross-surface path correlation, and key-vault inventory across Vault's Transit, PKI, and KV mount types. No other infrastructure yet — no container image scanning, no cloud KMS beyond Vault, no non-TLS/SSH protocols.
-- Tested against localhost and disposable lab servers, a seven-tier network topology, five filesystem locations (including three Java keystores), five codebases in five languages, and a real (if disposable) Vault instance spanning three mount types — all deliberately shaped like a realistic estate, but still a lab, not a production one.
-- The code scanner is regex-based, not AST-based: it flags files for review, it doesn't produce a precise per-call usage count, and it can miss crypto usage that's aliased or constructed dynamically.
-- Not integrated with any production ARTEX deployment — the two adapter seams are written and unfilled, pending clarity on what the organization's internal instance actually exposes.
-- The TLS 1.2-and-earlier key-exchange attribution is a reasonable approximation, not a precise per-cipher mapping, and should be tightened before being relied on for anything consequential.
+- **More network protocols.** Opportunistic TLS (SMTP, IMAP, POP3, FTP, LDAP, XMPP, and database wire protocols like MySQL and Postgres) is now fingerprinted the same way plain TLS is — and a service that offers no STARTTLS at all comes back as its own HIGH finding, not a silent miss, because "this talks in the clear" is exactly the kind of fact a CBOM exists to surface.
+- **Certificate chains, not just leaf certs.** A bundle gets split into every tier and each one assessed independently, so a weak 1024-bit intermediate CA under a perfectly fine leaf and root doesn't get waved through because the endpoint "looked fine."
+- **Supply chain, not just live services.** Dependency manifests (`requirements.txt`, `pom.xml`, `go.mod`, `package.json`) get checked against crypto libraries pinned to versions with a cited CVE or no post-quantum support, and what's actually installed on a host gets checked independently of what's declared — because "the manifest says 1.2.0" and "the box is actually running 1.2.0" are two different facts, and only one of them is usually true.
+- **Code scanning that understands code, not just text.** Python source is now parsed as an AST, with import aliases resolved, so `from Crypto.Cipher import DES3; DES3.new(...)` is recognized as a real call — not just a literal string match that also flags a comment or a docstring mentioning the same algorithm by name, and misses the same call written through an alias.
+- **Passive discovery**, for the network segments where running an active probe isn't an option: the same CBOM output, produced from a traffic capture instead of a live handshake.
+- **A fleet-scale mechanism**, not just a single-host demo: the filesystem scan now also runs over a real SSH connection, so the gap between "this works on one box" and "this works across a fleet" is a connection detail, not a rewrite.
+- **Business context.** An asset-registry layer joins every finding to a system name and an owning team — explicitly a stand-in for a real CMDB, written so swapping the lookup for an actual CMDB API call is a one-function change, not a rearchitecture.
+- **A policy dimension, separate from PQC readiness.** An RSA-2048 certificate is merely WEAK, not urgent, under the project's own post-quantum classification — but it can still violate a stricter internal standard (a 3072-bit minimum, say) right now, today, independent of the post-quantum timeline entirely. Those are two different questions an enterprise asks, and this prototype now answers both instead of collapsing them into one scale.
+- **Lifecycle tracking.** Two runs, diffed: what's newly broken, what got fixed, what's still outstanding. A CBOM that's regenerated once and never compared against its own history isn't a program, it's a photograph.
+- **A remediation hand-off**, grouped by owner — a stand-in for a real ticketing integration (ServiceNow, Jira), with the same one-function-swap design as the asset registry.
+
+What's explicitly *not* here, stated plainly rather than quietly skipped: real cloud KMS/HSM/TPM/SPIFFE integration (this needs actual credentials and hardware this project never had), true fleet-scale orchestration across thousands of hosts (the SSH mechanism is real, demonstrated against one host rather than a fleet), mobile/firmware/OT device crypto, live CMDB/ticketing API integration (the seams are built, not wired to a real system), and AST-based scanning for languages beyond Python. Those are the honest edges of what a weekend-plus-a-gap-analysis can responsibly claim, not gaps I tried to paper over.
+
+96 of 96 checks pass today, across three real test suites — network/passive/remote-filesystem, filesystem/code/manifests/vault, and the governance layer — against real tools and disposable fixtures, nothing mocked.
+
+## Built to be extended, not finished
+
+None of the above was built as a one-off script bolted onto the last one. Every surface shares the same contract: a worker takes a task and returns a finding in one common shape, and the aggregator, the report, and the governance layer don't care which surface a finding came from. The practical result is that the seams that matter are small and named, not buried in the architecture:
+
+- **A new discovery surface** — Kerberos, SNMP, a cloud KMS once there are real credentials to test against — is one function plus two registrations, with no changes needed anywhere else in the pipeline.
+- **A new detection rule** is a row in a lookup table, not a change to control flow.
+- **AST-based scanning for another language** — Go, Java, JavaScript — follows the exact template already proven out for Python: parse with the language's own AST, resolve import aliases, match on the resolved call name.
+- **Every stand-in is designed to be replaced.** The asset registry reads a JSON file today; pointing it at a real CMDB is a one-function change. The remediation queue writes markdown today; pointing it at a real ticketing API is the same shape of change.
+- **Two integration seams** are already written, generically, against the planner/worker pattern itself rather than against one specific platform — ready to be filled in once there's a concrete target to integrate against.
+
+This is deliberately published as a rough first cut, not a finished product, because the whole point is that the next useful piece — a sixth language, a real CMDB hookup, a tighter detection rule — should be a small, legible change for whoever picks it up next, not a rewrite.
 
 ## Why this is worth publishing
 
@@ -109,6 +130,6 @@ Using capable technology for defensive purposes isn't a slogan applied after the
 
 ---
 
-*The working prototype — planner, workers, aggregator, test suite, and three real terminal recordings, including the full enterprise-scale run — along with an honest list of what's still missing, is here: https://claude.ai/artifact/4AfFcJ7kjjm7BdFRsRXpZh*
+*The full prototype — planner, workers, aggregator, governance layer, test suite, and the enterprise-scale lab it was proven against — is open source: https://github.com/rajiv2312/cbom-discovery-agent. Issues and pull requests are welcome; the test suites are the bar a contribution needs to clear, and "nothing mocked, real tools against real fixtures" is the one thing worth preserving as it grows.*
 
 *This project is not affiliated with ARTEX, never ran its code, and incorporates none of it — only the publicly reported architecture, rebuilt from scratch and scoped to discovery only.*
