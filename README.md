@@ -14,7 +14,7 @@ Materials (CBOM)**, not a proprietary format.
 
 **Status**: a rough first open-source cut, not a finished product. Every
 surface listed below is real working code against real tools and fixtures
-(96/96 tests passing, nothing mocked) -- but "works" and "production-grade"
+(98/98 tests passing, nothing mocked) -- but "works" and "production-grade"
 aren't the same claim. This is published so other people can take it
 further, not because it's done. See "Extending this" below for the seams
 it was deliberately built around, and "Known gaps" for what it doesn't do
@@ -83,6 +83,16 @@ can be swapped for the real enterprise system it stands in for:
   UNKNOWN PQC classification. An RSA-2048 certificate is a routine WEAK
   (classical, not yet broken) in the PQC taxonomy and can still be a policy
   violation right now if the org's own standard calls for 3072-bit RSA.
+  The fictional policy's own thresholds are sourced from real NIST
+  guidance, not picked arbitrarily (see `policy.py`'s docstring and
+  `lab/policy.json`'s `_references` for exact citations), including a
+  distinct **advisory** dimension -- separate from `violations` -- for
+  NIST IR 8547 (final, 2026-10-27), which deprecates RSA/ECDSA/EdDSA/
+  classical Diffie-Hellman after 2030 *at every approved strength* and
+  disallows them under NIST standards after 2035. A fully policy-compliant
+  RSA-3072 or ECDSA-P256 cert still carries that advisory: nothing here is
+  non-compliant today solely for being classical, but every classical
+  finding is on a known clock regardless of how well-configured it is.
 - **Is remediation landing?** `drift.py` diffs two runs' row exports
   (`out/cbom-rows.json`) and reports what's newly HIGH, what's resolved, and
   what's still outstanding -- the lifecycle question a single snapshot can't
@@ -210,10 +220,10 @@ curl -s -X POST -H "X-Vault-Token: $VAULT_TOKEN" $VAULT_ADDR/v1/transit/keys/ser
 ```
 ./test_agent_lab.py          # network surfaces: active, STARTTLS, passive pcap, SSH-remote
 ./test_extra_surfaces.py     # filesystem, code, manifests, libraries, vault
-./test_governance.py         # ownership, policy, drift, remediation queue
+./test_governance.py         # ownership, policy (incl. NIST IR 8547 timeline advisories), drift, remediation queue
 ```
 
-96 checks total, all against real tools/fixtures/containers, none mocked.
+98 checks total, all against real tools/fixtures/containers, none mocked.
 
 ## Extending this
 

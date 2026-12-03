@@ -104,11 +104,18 @@ def main():
 
     if args.policy and os.path.exists(args.policy):
         policy = load_policy(args.policy)
-        violations = evaluate_policy(all_rows, policy)
+        results = evaluate_policy(all_rows, policy)
+        violations = [r for r in results if r["violations"]]
+        advisories = [r for r in results if r["advisories"] and not r["violations"]]
         print(f"\n{len(violations)} org policy violation(s) under '{policy['name']}' "
               f"(independent of PQC priority):", file=sys.stderr)
         for v in violations:
             print(f"  [{v['pq_priority']}] {v['location']}: {'; '.join(v['violations'])}", file=sys.stderr)
+        if advisories:
+            print(f"\n{len(advisories)} NIST IR 8547 deprecation-timeline advisory(ies) "
+                  f"(not a violation today, but on a known clock):", file=sys.stderr)
+            for a in advisories:
+                print(f"  [{a['pq_priority']}] {a['location']}: {'; '.join(a['advisories'])}", file=sys.stderr)
 
     queue_path = args.out.replace(".json", "-remediation.md")
     write_remediation_queue(all_rows, queue_path)

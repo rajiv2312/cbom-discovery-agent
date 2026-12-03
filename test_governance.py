@@ -46,6 +46,15 @@ def test_policy():
     check("default-password keystore flagged as a credential-rotation policy violation",
           jks in by_loc and any("default password" in v for v in by_loc[jks]["violations"]))
 
+    modern = os.path.join(LAB, "filesystem", "etc", "ssl", "modern-ecdsa.crt")
+    check("a fully policy-compliant ECDSA-P256 cert still carries a NIST IR 8547 "
+          "deprecation advisory, distinct from a violation",
+          modern in by_loc and by_loc[modern]["violations"] == []
+          and any("2030" in a for a in by_loc[modern]["advisories"]))
+    check("the 3072-bit-violating RSA-2048 cert also carries the same NIST advisory "
+          "alongside its policy violation -- the two are independent",
+          apiserver in by_loc and any("2030" in a for a in by_loc[apiserver]["advisories"]))
+
 
 def test_remediation_queue():
     finding = scan_filesystem_certs(Task(type="scan_filesystem_certs", target=os.path.join(LAB, "filesystem")))
