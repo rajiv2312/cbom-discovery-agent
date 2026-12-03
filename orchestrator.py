@@ -20,6 +20,7 @@ from report import generate_html_report
 from ownership import load_registry, annotate_rows
 from policy import load_policy, evaluate as evaluate_policy
 from remediation import write_remediation_queue
+import preflight
 import drift
 
 
@@ -63,6 +64,7 @@ def main():
     if not targets:
         ap.error("no targets given (positional hosts or --targets file)")
 
+    preflight.report(Planner(targets).initial_tasks(), sys.stderr)
     findings = run(targets)
     inv = build_inventory(findings)
     extra_components, extra_depends, extra_rows = build_extra_components(findings)

@@ -168,6 +168,27 @@ can be swapped for the real enterprise system it stands in for:
   loopback and prints ready-to-use `orchestrator.py` targets;
   `demo3_enterprise.sh` drives a full run against it.
 
+## Requirements
+
+Python 3 with the standard library only (no `pip install`). The network and
+remote-file workers call system tools that must be on `PATH`; they are not
+bundled, so your own vetted, patched copies are used.
+
+| Tool | Needed for | Without it |
+|---|---|---|
+| `nmap` | `host` discovery, SSH algorithm enumeration | no port discovery, so no fan-out into TLS/SSH fingerprinting |
+| `openssl` | `tls:`, `starttls:` and discovered TLS ports | no TLS/STARTTLS findings |
+| `ssh-keyscan` (OpenSSH client) | `ssh:` and discovered SSH ports | no SSH host keys |
+| `ssh`, `scp` (OpenSSH client) | `sshfs:` remote filesystem scans | those targets fail |
+
+Install on Debian/Ubuntu: `sudo apt install nmap openssl openssh-client`.
+On macOS: `brew install nmap openssl openssh`.
+
+The filesystem, code, manifest, Vault and pcap scans, and the aggregator and
+governance layer, need none of these. At startup the orchestrator checks the
+tools your targets need and prints a warning for each one that is missing,
+instead of letting those scans fail quietly.
+
 ## Run it
 
 ```
@@ -223,7 +244,11 @@ curl -s -X POST -H "X-Vault-Token: $VAULT_TOKEN" $VAULT_ADDR/v1/transit/keys/ser
 ./test_governance.py         # ownership, policy (incl. NIST IR 8547 timeline advisories), drift, remediation queue
 ```
 
-98 checks total, all against real tools/fixtures/containers, none mocked.
+98 checks total across those three suites, all against real tools/fixtures/containers, none mocked.
+
+```
+./test_preflight.py          # startup tool check (7 checks; the one test that fakes PATH lookups, to simulate missing tools)
+```
 
 ## Extending this
 

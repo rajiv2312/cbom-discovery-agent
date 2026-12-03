@@ -383,6 +383,7 @@ Signature Algorithm: sha256WithRSAEncryption</pre>
       <li><b>AST-based scanning for another language</b> follows the exact template already proven for Python: parse with the language's own AST, resolve import aliases, match on the resolved name.</li>
       <li><b>Every stand-in is designed to be replaced</b>, pointing the asset registry at a real CMDB, or the remediation queue at a real ticketing API, is a one-function change each.</li>
     </ul>
+    <p><b>What it needs to run.</b> Python 3 with the standard library only, nothing to <code>pip install</code>. The live network scans call system tools that are deliberately not bundled, so your own patched copies get used: <code>nmap</code> for port discovery, <code>openssl</code> for TLS and STARTTLS handshakes, and the OpenSSH client (<code>ssh-keyscan</code>, <code>ssh</code>, <code>scp</code>) for SSH host keys and remote file scans. The file, code, manifest, Vault and pcap scans need none of them. At startup it checks which tools your targets need and warns about any that are missing, rather than letting those scans fail quietly.</p>
     <p>This is published as a rough first cut, deliberately, not a finished product, because the next useful piece should be a small, legible change for whoever picks it up, not a rewrite.</p>
   </section>
 

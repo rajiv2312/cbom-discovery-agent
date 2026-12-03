@@ -178,6 +178,8 @@ None of the above was bolted on as a one-off script. Every surface shares one co
 - **AST-based scanning for another language** follows the exact template already proven for Python: parse with the language's own AST, resolve import aliases, match on the resolved name.
 - **Every stand-in is designed to be replaced**, pointing the asset registry at a real CMDB, or the remediation queue at a real ticketing API, is a one-function change each.
 
+**What it needs to run.** Python 3 with the standard library only, nothing to `pip install`. The live network scans call system tools that are deliberately not bundled, so your own patched copies get used: `nmap` for port discovery, `openssl` for TLS and STARTTLS handshakes, and the OpenSSH client (`ssh-keyscan`, `ssh`, `scp`) for SSH host keys and remote file scans. The file, code, manifest, Vault and pcap scans need none of them. At startup it checks which tools your targets need and warns about any that are missing, rather than letting those scans fail quietly.
+
 This is published as a rough first cut, deliberately, not a finished product, because the next useful piece should be a small, legible change for whoever picks it up, not a rewrite.
 
 ## 07 Why this, why now
