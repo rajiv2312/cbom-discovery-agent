@@ -108,33 +108,32 @@
 <body>
 <div class="wrap">
 
-  <div class="kicker">Post-Quantum Cryptography &middot; Open Source &middot; Published early</div>
-  <h1>Eight AI companies just told the industry to stop waiting on post-quantum migration.<br><span>Manual CBOM spreadsheets were never going to keep up with that.</span></h1>
-  <p class="sub">An open-source planner/worker agent — the same architectural shape security researchers flagged in offensive AI tooling this year — rebuilt clean-room, scoped to discovery only, and released now, earlier than planned, because the question every engineering leader is about to be asked deserves a better starting point than a blank spreadsheet.</p>
+  <div class="kicker">Post-Quantum Cryptography &middot; Open Source</div>
+  <h1>Automating the First Draft of a Cryptographic Bill of Materials (CBOM)</h1>
+  <p class="sub">In the age of AI, CBOM discovery should be automated with AI and validated by humans, not left to system owners filling in Excel sheets whose outputs are inconsistent, incomplete, and inaccurate by the time anyone reads them.</p>
 
   <div class="byline">
-    <div class="avatar">PE</div>
-    <div class="byline-text"><b>Principal Engineer, Cybersecurity</b> &middot; Independent research project. Views are my own.</div>
+    <div class="avatar">RM</div>
+    <div class="byline-text"><b>Dr. Rajiv Mathur</b> &middot; Principal Engineer, Cybersecurity &middot; Independent research project. Views are my own.</div>
   </div>
 
   <section>
     <h2><span class="n">00</span>Why now</h2>
-    <p class="lead">On December 2, 2026, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle jointly endorsed NIST's post-quantum cryptography standards and backed US government guidance urging organizations to migrate "as soon as possible." The statement was triggered by Anthropic's own unreleased models surfacing a theoretical — not practical — quantum algorithm targeting the lattice math behind ML-KEM and ML-DSA, the exact standards this project's own classification logic treats as quantum-safe.</p>
-    <p>Nothing is broken. Reviewers found the attack costs vastly more computation than any quantum computer anyone can build, and a joint NSA/CISA/ONCD assessment explicitly said these advances "do not present an immediate and widespread threat." NIST's picks remain the right ones. But the NSA separately told national-security-system operators to speed up their migration anyway — and eight of the companies building the most capable AI systems on earth just told everyone else, in public, to stop waiting.</p>
-    <div class="callout">I had planned to keep developing this prototype quietly for a while longer. That changed this week. Every engineering leader who reads that headline is about to get some version of the same question from their own leadership &mdash; <b>"where do we actually stand on post-quantum?"</b> &mdash; and most are going to reach for the same manual, email-every-system-owner spreadsheet process this piece argues against, because that's what's on hand. Manual CBOM creation was never a credible long-term strategy. In a week when the same labs issuing this warning are also demonstrating how fast autonomous AI can work a hard research problem, it isn't a credible short-term one either. So this is going out now, in its honest <b>"rough first cut"</b> state: it won't solve anyone's PQC program by itself, but it can give a team that's about to be asked this question something real to run today instead of a blank spreadsheet.</div>
+    <p class="lead">On December 2, 2026, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle jointly endorsed NIST's post-quantum cryptography standards and backed US government guidance urging organizations to migrate "as soon as possible."</p>
+    <div class="callout">I had planned to keep developing this prototype quietly for a while longer. That changed this week. Every engineering leader who reads that headline is about to get some version of the same question from their own leadership, <b>"where do we actually stand on post-quantum?"</b>, and most are going to reach for the same manual, email-every-system-owner spreadsheet process this piece argues against, because that's what's on hand. Manual CBOM creation was never a credible long-term strategy. In a week when the same labs issuing this warning are also demonstrating how fast autonomous AI can work a hard research problem, it isn't a credible short-term one either. So this is going out now, in its honest <b>"rough first cut"</b> state: it won't solve anyone's PQC program by itself, but it can give a team that's about to be asked this question something real to run today instead of a blank spreadsheet.</div>
     <p style="font-weight:600;">The code is open source today, not promised for later: <a href="https://github.com/rajiv2312/cbom-discovery-agent" target="_blank" rel="noopener">github.com/rajiv2312/cbom-discovery-agent</a></p>
   </section>
 
   <section>
     <h2><span class="n">01</span>The observation</h2>
-    <p class="lead">This year, security researchers and the FBI flagged an open-source framework called <b>ARTEX</b>: an autonomous, LLM-driven pentesting agent — a planner that decomposes a target into tasks, and worker agents that execute them, replanning as findings come in. It got real attention for the wrong reasons: real intrusions, a flash alert, a takedown that didn't stop its forks.</p>
-    <p>I never ran it, and there was no verified official repository left to study directly anyway — what was circulating were unvetted forks of code pulled specifically because of real-world abuse. The part worth studying wasn't the exploitation payload. It was the <b>architecture</b>. A planner/worker loop that can autonomously decompose "assess this target" into a task graph is a general capability, agnostic to what the worker is told to look for.</p>
-    <div class="callout">So I scoped a narrower build from the publicly documented architecture alone, with no exploitation capability of any kind: <b>can that same pattern — recon only — do something boring and useful?</b> Specifically: find every place an organization is still relying on cryptography that won't survive a quantum-capable adversary, and produce a standard inventory of it.</div>
-    <p>One constraint shaped everything that follows: this is personal research, built outside any employer's infrastructure, so there was no real enterprise network or production Vault instance to point this at. Rather than demo against one toy server, I built a deliberately realistic stand-in &mdash; the enterprise-shaped lab in section 04 below &mdash; a far better proxy than a single localhost endpoint, and the reason this project can make claims about enterprise-scale behavior at all.</p>
+    <p class="lead">This year, security researchers and the FBI flagged <b>ARTEX</b>, an autonomous, LLM-driven pentesting agent: a planner that breaks a target into tasks, and workers that execute them and replan as findings come in. It got attention for the wrong reasons, real intrusions, a flash alert, a takedown that didn't stop its forks.</p>
+    <p>I never ran it, and no verified official repository was even left to study. What was worth studying wasn't the exploitation payload, it was the <b>architecture</b>: a planner/worker loop that can autonomously decompose "assess this target" into a task graph is a general capability, agnostic to what the worker is told to look for.</p>
+    <div class="callout">So I scoped a narrower build from the publicly documented architecture alone, with no exploitation capability of any kind: <b>can that same pattern, recon only, do something boring and useful?</b> Specifically: find every place an organization is still relying on cryptography that won't survive a quantum-capable adversary, and produce a standard inventory of it.</div>
+    <p>One constraint shaped everything that follows: this is personal research, built outside any employer's infrastructure, so there was no real enterprise network or production Vault instance to point this at. Rather than demo against one toy server, I built a deliberately realistic stand-in, the enterprise-shaped lab in section 04 below, a far better proxy than a single localhost endpoint, and the reason this project can make claims about enterprise-scale behavior at all.</p>
   </section>
 
   <section>
-    <h2><span class="n">02</span>The architecture — defense-only</h2>
+    <h2><span class="n">02</span>The architecture</h2>
     <p>Same planner/worker shape. Completely different worker set, and it grew a lot past the first prototype:</p>
     <div class="architecture">
       <div class="arch-row">
@@ -149,7 +148,7 @@
             <div class="worker-tag">fs / sshfs (filesystem, local + remote)</div>
             <div class="worker-tag">code (AST-based) / manifests / libs</div>
             <div class="worker-tag">pcap (passive) / vault</div>
-            <div class="worker-tag off">exploit — never built</div>
+            <div class="worker-tag off">exploit, never built</div>
           </div>
         </div>
         <div class="arrow">&rarr;</div>
@@ -164,7 +163,7 @@
         <span><span class="dot" style="background:var(--ink-dim2)"></span>exploitation (never built)</span>
       </div>
     </div>
-    <p>There is no code path in this project that can touch a system beyond asking it a question over a network protocol, reading a file, or querying a secrets API and reporting what's there. That's not a safety disclaimer bolted on afterward — it's the entire reason the worker set looks the way it does, 11 discovery surfaces in and still true.</p>
+    <p>There is no code path in this project that can touch a system beyond asking it a question over a network protocol, reading a file, or querying a secrets API and reporting what's there. That's not a safety disclaimer bolted on afterward, it's the entire reason the worker set looks the way it does, 11 discovery surfaces in and still true.</p>
   </section>
 
   <section>
@@ -172,7 +171,7 @@
     <p>Pointed at a local test server, one pass: discover open ports, then fingerprint whatever's TLS or SSH on them.</p>
     <div class="compare">
       <div class="card before">
-        <div class="label">Before &mdash; raw tool output</div>
+        <div class="label">Before, raw tool output</div>
         <pre>Negotiated TLS1.3 group: X25519MLKEM768
 ...
 subject=CN=app.internal
@@ -182,7 +181,7 @@ Signature Algorithm: sha256WithRSAEncryption</pre>
         <div class="pill high">Needs a human to connect the dots</div>
       </div>
       <div class="card after">
-        <div class="label">After &mdash; CycloneDX CBOM entry</div>
+        <div class="label">After, CycloneDX CBOM entry</div>
         <pre>{
   "assetType": "protocol",
   "protocolProperties": { "type": "tls", "version": "1.3" },
@@ -196,32 +195,32 @@ Signature Algorithm: sha256WithRSAEncryption</pre>
         <div class="pill medium">Machine-readable, remediation-ready</div>
       </div>
     </div>
-    <p>That one line — hybrid post-quantum key exchange, still-classical RSA certificate — is exactly the kind of half-migrated state most enterprises are quietly sitting in right now, and exactly the kind of thing a manual crypto inventory misses because nobody thought to ask "which half."</p>
+    <p>That one line (hybrid post-quantum key exchange, still-classical RSA certificate) is exactly the kind of half-migrated state most enterprises are quietly sitting in right now, and exactly the kind of thing a manual crypto inventory misses because nobody thought to ask "which half."</p>
   </section>
 
   <section>
     <h2><span class="n">04</span>Proving it, not just demoing it</h2>
-    <p>A demo that only works on the one example you rehearsed proves nothing. So the test suites spin up real servers, real containers and real captures with a <i>known</i> cryptographic configuration — hybrid post-quantum TLS, classical TLS 1.2, a weak intermediate CA under a fine leaf and root, outdated library pins, a JWT accepting <code>alg: none</code> — and check the output against ground truth. Nothing mocked.</p>
+    <p>A demo that only works on the one example you rehearsed proves nothing. So the test suites spin up real servers, real containers and real captures with a <i>known</i> cryptographic configuration (hybrid post-quantum TLS, classical TLS 1.2, a weak intermediate CA under a fine leaf and root, outdated library pins, a JWT accepting <code>alg: none</code>) and check the output against ground truth. Nothing mocked.</p>
     <div class="stat-row">
       <div class="stat"><div class="v">98/98</div><div class="l">checks passing, across three real test suites</div></div>
       <div class="stat"><div class="v">11</div><div class="l">discovery surfaces: network, filesystem, code, supply chain, vault</div></div>
-      <div class="stat"><div class="v">0</div><div class="l">exploitation code paths, by design &mdash; recon and fingerprinting only</div></div>
+      <div class="stat"><div class="v">0</div><div class="l">exploitation code paths, by design, recon and fingerprinting only</div></div>
     </div>
-    <p style="margin-bottom:10px;"><i>A real recorded run across the full enterprise-shaped lab &mdash; seven network tiers, five filesystem locations, five codebases in five languages, a three-mount-type Vault instance &mdash; in one orchestrator invocation:</i></p>
+    <p style="margin-bottom:10px;"><i>A real recorded run across the full enterprise-shaped lab (seven network tiers, five filesystem locations, five codebases in five languages, a three-mount-type Vault instance) in one orchestrator invocation:</i></p>
     <div class="gif-frame"><img src="https://raw.githubusercontent.com/rajiv2312/cbom-discovery-agent/master/writeup/demo3.gif" alt="Terminal recording: orchestrator.py running across the full enterprise-shaped lab, producing one CBOM"></div>
   </section>
 
   <section>
-    <h2><span class="n">05</span>Closing the gaps &mdash; from prototype to something enterprise-shaped</h2>
-    <p>The first version proved the mechanism on network fingerprinting alone. A structured gap review against real enterprise CBOM practice came back with a precise, uncomfortable list &mdash; and nearly all of it got closed as real, working code rather than left as a roadmap slide:</p>
+    <h2><span class="n">05</span>Closing the gaps, from prototype to something enterprise-shaped</h2>
+    <p>The first version proved the mechanism on network fingerprinting alone. A structured gap review against real enterprise CBOM practice came back with a precise, uncomfortable list, and nearly all of it got closed as real, working code rather than left as a roadmap slide:</p>
     <div class="gaps">
       <div class="gap-card">
         <div class="t">Opportunistic TLS</div>
-        <div class="d">SMTP, IMAP, POP3, FTP, LDAP, XMPP, and database wire protocols now fingerprint STARTTLS &mdash; a service offering none at all is its own HIGH finding, not a silent miss.</div>
+        <div class="d">SMTP, IMAP, POP3, FTP, LDAP, XMPP, and database wire protocols now fingerprint STARTTLS, a service offering none at all is its own HIGH finding, not a silent miss.</div>
       </div>
       <div class="gap-card">
         <div class="t">Certificate chains</div>
-        <div class="d">A bundle splits into every tier, assessed independently &mdash; a weak intermediate CA doesn't get waved through because the leaf and root look fine.</div>
+        <div class="d">A bundle splits into every tier, assessed independently, a weak intermediate CA doesn't get waved through because the leaf and root look fine.</div>
       </div>
       <div class="gap-card">
         <div class="t">Supply chain</div>
@@ -229,62 +228,62 @@ Signature Algorithm: sha256WithRSAEncryption</pre>
       </div>
       <div class="gap-card">
         <div class="t">Code scanning that understands code</div>
-        <div class="d">Python is parsed as an AST with import aliases resolved, not matched by regex &mdash; so a call through an alias is caught and a comment mentioning the same algorithm by name isn't a false positive.</div>
+        <div class="d">Python is parsed as an AST with import aliases resolved, not matched by regex, so a call through an alias is caught and a comment mentioning the same algorithm by name isn't a false positive.</div>
       </div>
       <div class="gap-card">
         <div class="t">Passive discovery</div>
-        <div class="d">The same CBOM output, produced from a traffic capture instead of a live handshake &mdash; for the segments where an active probe isn't an option.</div>
+        <div class="d">The same CBOM output, produced from a traffic capture instead of a live handshake, for the segments where an active probe isn't an option.</div>
       </div>
       <div class="gap-card">
         <div class="t">A fleet-scale mechanism</div>
-        <div class="d">The filesystem scan now also runs over a real SSH connection &mdash; the gap between "works on one box" and "works across a fleet" is a connection detail, not a rewrite.</div>
+        <div class="d">The filesystem scan now also runs over a real SSH connection, the gap between "works on one box" and "works across a fleet" is a connection detail, not a rewrite.</div>
       </div>
       <div class="gap-card">
         <div class="t">Business context &amp; policy</div>
-        <div class="d">Every finding joins to a system/owner via an asset-registry stand-in, and a separate org-policy check runs alongside the PQC classification &mdash; RSA-2048 is routinely WEAK-but-not-urgent in PQC terms, and can still fail a stricter 3072-bit org minimum right now.</div>
+        <div class="d">Every finding joins to a system/owner via an asset-registry stand-in, and a separate org-policy check runs alongside the PQC classification, RSA-2048 is routinely WEAK-but-not-urgent in PQC terms, and can still fail a stricter 3072-bit org minimum right now.</div>
       </div>
       <div class="gap-card">
         <div class="t">Lifecycle &amp; remediation</div>
-        <div class="d">Two runs diffed show what's newly broken, resolved, or still outstanding; findings group into a remediation queue by owner &mdash; a ticketing-integration stand-in.</div>
+        <div class="d">Two runs diffed show what's newly broken, resolved, or still outstanding; findings group into a remediation queue by owner, a ticketing-integration stand-in.</div>
       </div>
     </div>
-    <p>Explicitly <b>not</b> attempted, stated plainly rather than quietly skipped: real cloud KMS/HSM/TPM/SPIFFE integration, true fleet-scale orchestration across thousands of hosts, mobile/firmware/OT device crypto, live CMDB/ticketing API integration, and AST-based scanning for languages beyond Python. Those need actual credentials, hardware, or fleets this project never had access to &mdash; flagged as out of scope rather than faked.</p>
+    <p>Explicitly <b>not</b> attempted, stated plainly rather than quietly skipped: real cloud KMS/HSM/TPM/SPIFFE integration, true fleet-scale orchestration across thousands of hosts, mobile/firmware/OT device crypto, live CMDB/ticketing API integration, and AST-based scanning for languages beyond Python. Those need actual credentials, hardware, or fleets this project never had access to, flagged as out of scope rather than faked.</p>
   </section>
 
   <section>
     <h2><span class="n">06</span>Built to be extended, not finished</h2>
-    <p>None of the above was bolted on as a one-off script. Every surface shares one contract &mdash; a worker takes a task, returns a finding in one common row shape &mdash; so the aggregator, the report, and the governance layer don't care which surface a finding came from. The seams that matter are small and named:</p>
+    <p>None of the above was bolted on as a one-off script. Every surface shares one contract (a worker takes a task, returns a finding in one common row shape), so the aggregator, the report, and the governance layer don't care which surface a finding came from. The seams that matter are small and named:</p>
     <ul style="font-size:15.5px;line-height:1.75;color:#333029;padding-left:20px;">
-      <li><b>A new discovery surface</b> &mdash; Kerberos, SNMP, a cloud KMS once there are real credentials to test against &mdash; is one function plus two registrations.</li>
+      <li><b>A new discovery surface</b> (Kerberos, SNMP, a cloud KMS once there are real credentials to test against) is one function plus two registrations.</li>
       <li><b>A new detection rule</b> is a row in a lookup table, not a change to control flow.</li>
       <li><b>AST-based scanning for another language</b> follows the exact template already proven for Python: parse with the language's own AST, resolve import aliases, match on the resolved name.</li>
-      <li><b>Every stand-in is designed to be replaced</b> &mdash; pointing the asset registry at a real CMDB, or the remediation queue at a real ticketing API, is a one-function change each.</li>
+      <li><b>Every stand-in is designed to be replaced</b>, pointing the asset registry at a real CMDB, or the remediation queue at a real ticketing API, is a one-function change each.</li>
     </ul>
-    <p>This is published as a rough first cut, deliberately, not a finished product &mdash; because the next useful piece should be a small, legible change for whoever picks it up, not a rewrite.</p>
+    <p>This is published as a rough first cut, deliberately, not a finished product, because the next useful piece should be a small, legible change for whoever picks it up, not a rewrite.</p>
   </section>
 
   <section>
     <h2><span class="n">07</span>Why this, why now</h2>
     <p>NIST finalized its post-quantum signature and KEM standards, and in October 2026 finalized <b>IR 8547</b>: RSA, ECDSA, EdDSA and classical Diffie-Hellman are deprecated after 2030 <i>at every approved key size</i>, not just undersized ones, and disallowed under NIST standards after 2035. "Harvest now, decrypt later" isn't theoretical anymore, and the clock applies even to the crypto your own policy already calls compliant.</p>
-    <p>The honest bottleneck for most organizations isn't deciding to migrate &mdash; it's that nobody has a reliable, current answer to <b>"where is RSA/ECDSA/classical-DH actually still in use, across every service, right now?"</b> Spreadsheets maintained by hand go stale the week they're written. Autonomous discovery agents are being built either way &mdash; the ARTEX story proved that beyond doubt. The only real choice left is whether that capability gets pointed exclusively at attack, or also gets pointed at the unglamorous, overdue work of finding and fixing crypto debt before it becomes someone else's harvested ciphertext.</p>
+    <p>The honest bottleneck for most organizations isn't deciding to migrate, it's that nobody has a reliable, current answer to <b>"where is RSA/ECDSA/classical-DH actually still in use, across every service, right now?"</b> Spreadsheets maintained by hand go stale the week they're written. Autonomous discovery agents are being built either way, the ARTEX story proved that beyond doubt. The only real choice left is whether that capability gets pointed exclusively at attack, or also gets pointed at the unglamorous, overdue work of finding and fixing crypto debt before it becomes someone else's harvested ciphertext.</p>
   </section>
 
   <div class="honest">
     <h3>Where this actually stands (no hand-waving)</h3>
     <ul>
-      <li>98 of 98 checks pass, across three real test suites, against real tools, real disposable containers, and real fixtures &mdash; nothing mocked.</li>
+      <li>98 of 98 checks pass, across three real test suites, against real tools, real disposable containers, and real fixtures, nothing mocked.</li>
       <li>Code scanning is AST-based for Python only; every other language still falls back to regex, with the false-positive risk that implies.</li>
       <li>The SSH-based remote-filesystem mechanism is real and tested against one disposable host, not a fleet of thousands.</li>
-      <li>Not integrated with any production agentic security platform &mdash; the two adapter seams are written and unfilled, deliberately, pending a concrete integration target.</li>
-      <li>Tested against disposable local/lab targets and containers shaped like a realistic estate &mdash; never an actual production environment.</li>
+      <li>Not integrated with any production agentic security platform, the two adapter seams are written and unfilled, deliberately, pending a concrete integration target.</li>
+      <li>Tested against disposable local/lab targets and containers shaped like a realistic estate, never an actual production environment.</li>
     </ul>
     <div class="scope-note"><b>Explicitly out of scope, not attempted as a mock:</b> real cloud KMS/HSM/TPM/SPIFFE, true fleet-scale infrastructure, mobile/firmware/OT device crypto, live CMDB/ticketing API integration, Kerberos/SNMP/RDP protocol support.</div>
   </div>
 
   <div class="cta">
-    <p>The full prototype &mdash; planner, workers, aggregator, governance layer, test suite, and the enterprise-scale lab it was proven against &mdash; is open source:</p>
+    <p>The full prototype (planner, workers, aggregator, governance layer, test suite, and the enterprise-scale lab it was proven against) is open source:</p>
     <p><a href="https://github.com/rajiv2312/cbom-discovery-agent" target="_blank" rel="noopener">github.com/rajiv2312/cbom-discovery-agent</a></p>
-    <div class="small">Issues and pull requests welcome. The test suites are the bar a contribution needs to clear &mdash; "nothing mocked, real tools against real fixtures" is the one thing worth preserving as it grows.</div>
+    <div class="small">Issues and pull requests welcome. The test suites are the bar a contribution needs to clear, "nothing mocked, real tools against real fixtures" is the one thing worth preserving as it grows.</div>
   </div>
 
   <div class="tag-row">
@@ -297,7 +296,7 @@ Signature Algorithm: sha256WithRSAEncryption</pre>
   </div>
 
   <footer>
-    All terminal and run recordings above are real, unedited runs of this project against lab test fixtures. Independent research project. Not built on, nor does it incorporate, any code from ARTEX or its forks &mdash; the architecture described is drawn from public reporting (FBI flash alert FLASH-20261113-001; Unit 42, Picus Security, Dark Reading coverage, 2026) and reimplemented from scratch, scoped to discovery and fingerprinting only. Views are my own.
+    All terminal and run recordings above are real, unedited runs of this project against lab test fixtures. Independent research project. Not built on, nor does it incorporate, any code from ARTEX or its forks, the architecture described is drawn from public reporting (FBI flash alert FLASH-20261113-001; Unit 42, Picus Security, Dark Reading coverage, 2026) and reimplemented from scratch, scoped to discovery and fingerprinting only. Views are my own.
   </footer>
 
 </div>
